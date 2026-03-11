@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Solutions Competency Matrix</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; background: #F8FAFC; min-height: 100vh; }
+
+  /* Header */
+  .header { background: #141C3D; padding: 20px 24px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+  .header h1 { color: #fff; font-size: 22px; font-weight: 700; }
+  .header .subtitle { color: #CADCFC; font-size: 13px; margin-top: 4px; }
+  .stats { display: flex; gap: 10px; }
+  .stat-box { background: #1E2761; border-radius: 8px; padding: 8px 14px; text-align: center; }
+  .stat-label { color: #CADCFC; font-size: 11px; }
+  .stat-value { color: #fff; font-size: 16px; font-weight: 700; }
+
+  /* Toolbar */
+  .toolbar { padding: 12px 24px; background: #fff; border-bottom: 1px solid #E2E8F0; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .btn { padding: 7px 14px; border-radius: 6px; border: none; color: #fff; font-size: 13px; font-weight: 600; cursor: pointer; transition: opacity 0.15s; }
+  .btn:hover { opacity: 0.85; }
+  .btn-blue { background: #2563EB; }
+  .btn-green { background: #059669; }
+  .btn-purple { background: #7C3AED; }
+  .btn-amber { background: #D97706; }
+  .btn-gray { background: #94A3B8; }
+  .btn-red { background: #EF4444; }
+  .btn-outline { background: transparent; border: 1px solid #E2E8F0; color: #64748B; }
+  .spacer { flex: 1; }
+
+  /* Legend */
+  .legend { display: flex; gap: 6px; margin-left: 12px; }
+  .legend-item { padding: 3px 10px; border-radius: 4px; font-size: 11px; font-weight: 600; }
+
+  /* Filter */
+  .filter-wrap { font-size: 13px; color: #8B95A8; display: flex; align-items: center; gap: 6px; }
+  .filter-wrap select { padding: 6px 10px; border-radius: 6px; border: 1px solid #E2E8F0; font-size: 13px; }
+
+  /* Tabs */
+  .tabs { padding: 0 24px; background: #fff; display: flex; gap: 2px; overflow-x: auto; border-bottom: 1px solid #E2E8F0; }
+  .tab { padding: 8px 14px; border: none; border-bottom: 3px solid transparent; background: transparent; color: #8B95A8; font-weight: 500; font-size: 13px; cursor: pointer; white-space: nowrap; border-radius: 6px 6px 0 0; transition: all 0.15s; }
+  .tab.active { background: #F4F6FB; color: #141C3D; font-weight: 700; border-bottom-color: #1E2761; }
+  .tab-count { margin-left: 6px; font-size: 11px; border-radius: 10px; padding: 1px 7px; }
+  .tab.active .tab-count { background: #1E2761; color: #fff; }
+  .tab:not(.active) .tab-count { background: #E8ECF4; color: #8B95A8; }
+
+  /* Table */
+  .table-wrap { padding: 16px 24px; overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; background: #fff; border-radius: 8px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+  th { padding: 10px 8px; background: #1E2761; color: #fff; font-size: 12px; font-weight: 600; text-align: center; border-bottom: 2px solid #141C3D; white-space: nowrap; position: relative; }
+  th.name-col { text-align: left; min-width: 180px; }
+  th.strip-col { width: 8px; padding: 0; }
+  td { padding: 8px 12px; border-bottom: 1px solid #E8ECF4; font-size: 13px; }
+  td.strip { padding: 0; width: 6px; }
+  tr:nth-child(odd) td:not(.strip) { background: #F4F6FB; }
+  tr:nth-child(even) td:not(.strip) { background: #fff; }
+
+  .industry-label { font-size: 10px; font-weight: 700; margin-bottom: 2px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .member-row { display: flex; align-items: center; justify-content: space-between; }
+  .remove-btn { background: transparent; border: none; color: #CBD5E1; cursor: pointer; font-size: 14px; padding: 0 4px; }
+  .remove-btn:hover { color: #EF4444; }
+  .th-remove { position: absolute; top: 2px; right: 2px; background: transparent; border: none; color: rgba(255,255,255,0.4); cursor: pointer; font-size: 11px; padding: 2px; }
+  .th-remove:hover { color: #fff; }
+
+  /* Dropdown */
+  .comp-select { width: 100%; padding: 4px 2px; border: none; border-radius: 4px; font-weight: 600; font-size: 12px; cursor: pointer; text-align: center; outline: none; appearance: none; -webkit-appearance: none; }
+
+  /* Progress bar */
+  .progress-wrap { margin-top: 12px; display: flex; align-items: center; gap: 10px; }
+  .progress-label { font-size: 12px; color: #8B95A8; }
+  .progress-bar { flex: 1; max-width: 200px; height: 6px; background: #E2E8F0; border-radius: 3px; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 3px; background: #1E2761; transition: width 0.3s; }
+
+  /* Modal */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 1000; }
+  .modal { background: #fff; border-radius: 12px; padding: 24px; min-width: 360px; max-width: 480px; box-shadow: 0 20px 60px rgba(0,0,0,0.3); }
+  .modal h3 { margin-bottom: 16px; color: #141C3D; font-size: 18px; }
+  .modal-fields { display: flex; flex-direction: column; gap: 12px; }
+  .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 4px; }
+  .input { padding: 10px 12px; border-radius: 8px; border: 1px solid #E2E8F0; font-size: 14px; outline: none; width: 100%; }
+  .input:focus { border-color: #2563EB; }
+  .color-row { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #8B95A8; }
+
+  /* Empty state */
+  .empty { padding: 40px; text-align: center; color: #8B95A8; }
+
+  /* Export bar */
+  .export-bar { padding: 12px 24px; background: #fff; border-top: 1px solid #E2E8F0; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .export-bar span { font-size: 13px; color: #8B95A8; }
+
+  /* Import zone */
+  .import-zone { border: 2px dashed #CBD5E1; border-radius: 8px; padding: 24px; text-align: center; cursor: pointer; transition: all 0.2s; margin-top: 8px; }
+  .import-zone:hover, .import-zone.dragover { border-color: #2563EB; background: #EFF6FF; }
+  .import-zone p { color: #64748B; font-size: 13px; margin-top: 8px; }
+  .import-results { margin-top: 12px; padding: 12px; background: #F0FDF4; border-radius: 8px; border: 1px solid #BBF7D0; font-size: 13px; color: #166534; }
+  .import-results.error { background: #FEF2F2; border-color: #FECACA; color: #991B1B; }
+  .import-results ul { margin: 6px 0 0 18px; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; }
+</style>
+</head>
+<body>
+
+<div id="app"></div>
+
+<script>
+// ══════════════════════════════════════════════
+// DATA
+// ══════════════════════════════════════════════
+const INDUSTRY_COLORS = {
+  "Aerospace & Defence": "#2563EB",
+  "Energy, Utilities & Resources": "#059669",
+  "Manufacturing": "#D97706",
+  "Field Service": "#7C3AED",
+  "Full Industry Suite": "#DC2626",
+};
+
+const COMPETENCY_LEVELS = [
+  { value: "", label: "\u2014", bg: "#F4F6FB", text: "#8B95A8" },
+  { value: "NA", label: "NA", bg: "#E8ECF4", text: "#8B95A8" },
+  { value: "Novice", label: "Novice", bg: "#DBEAFE", text: "#2563EB" },
+  { value: "Good", label: "Good", bg: "#D1FAE5", text: "#059669" },
+  { value: "Expert", label: "Expert", bg: "#FEF3C7", text: "#D97706" },
+];
+
+let state = {
+  industries: ["Aerospace & Defence", "Energy, Utilities & Resources", "Manufacturing", "Field Service", "Full Industry Suite"],
+  team: [
+    { name: "Natalie Keenan", industry: "Aerospace & Defence" },
+    { name: "Jeremy Green", industry: "Aerospace & Defence" },
+    { name: "Mohammed Bouzoubaa", industry: "Aerospace & Defence" },
+    { name: "Lacey Lurges", industry: "Energy, Utilities & Resources" },
+    { name: "Aayush Sorathia", industry: "Energy, Utilities & Resources" },
+    { name: "Chris Hoang", industry: "Manufacturing" },
+    { name: "David Boyle", industry: "Manufacturing" },
+    { name: "Sophie-Anne Sharples", industry: "Manufacturing" },
+    { name: "Szymon Kot", industry: "Field Service" },
+    { name: "Federico Sensi", industry: "Field Service" },
+    { name: "Manie Cronje", industry: "Full Industry Suite" },
+  ],
+  solutionGroups: [
+    { group: "IFS Nexus Black", solutions: ["Nexus Comply", "Nexus Comply-Tasks", "Nexus Resolve A&D", "Nexus Resolve Utilities", "Nexus Flow", "Nexus MDM"] },
+    { group: "IFS.ai Logistics", solutions: ["Intelligent TMS", "Transport Planning, Audit & Optim.", "Revenue Protect", "Data Connect"] },
+    { group: "IFS.ai Operational Intelligence", solutions: ["OI Explorer", "OI Sentinel", "OI A-Aplus"] },
+    { group: "IFS.ai Loops", solutions: ["Inventory Replenisher", "Supplier Order Manager", "Material Replenisher", "Knowledge Worker", "Customer Order Manager"] },
+    { group: "IFS.ai Embedded", solutions: ["Co-Pilot Contextual", "Content Gen AI", "IFS.ai Embedded"] },
+    { group: "IFS.ai Zero", solutions: ["IFS.ai Zero Sustainability"] },
+    { group: "IFS.ai Optimization", solutions: ["PSO", "Aviation PSO Planning", "MSO", "WISE"] },
+  ],
+  ratings: {},
+  activeGroupIdx: 0,
+  filterIndustry: "All",
+  modal: null,
+};
+
+// Try to load saved state
+try {
+  const saved = localStorage.getItem("competency_matrix_data");
+  if (saved) {
+    const parsed = JSON.parse(saved);
+    state = { ...state, ...parsed, modal: null };
+    // Restore industry colors
+    if (parsed.industryColors) {
+      Object.assign(INDUSTRY_COLORS, parsed.industryColors);
+    }
+  }
+} catch(e) {}
+
+function saveState() {
+  try {
+    const toSave = {
+      industries: state.industries,
+      team: state.team,
+      solutionGroups: state.solutionGroups,
+      ratings: state.ratings,
+      activeGroupIdx: state.activeGroupIdx,
+      filterIndustry: state.filterIndustry,
+      industryColors: INDUSTRY_COLORS,
+    };
+    localStorage.setItem("competency_matrix_data", JSON.stringify(toSave));
+  } catch(e) {}
+}
+
+function ratingKey(name, solution) { return name + "::" + solution; }
+
+function getIndustryColor(industry) { return INDUSTRY_COLORS[industry] || "#6B7280"; }
+
+function getSortedTeam() {
+  return [...state.team].sort((a, b) => {
+    const ia = state.industries.indexOf(a.industry);
+    const ib = state.industries.indexOf(b.industry);
+    if (ia !== ib) return ia - ib;
+    return state.team.indexOf(a) - state.team.indexOf(b);
+  });
+}
+
+function getFilteredTeam() {
+  const sorted = getSortedTeam();
+  return state.filterIndustry === "All" ? sorted : sorted.filter(m => m.industry === state.filterIndustry);
+}
+
+function getAllSolutions() {
+  return state.solutionGroups.flatMap(g => g.solutions);
+}
+
+// ══════════════════════════════════════════════
+// RENDER
+// ══════════════════════════════════════════════
+function render() {
+  const app = document.getElementById("app");
+  const filtered = getFilteredTeam();
+  const activeGroup = state.solutionGroups[state.activeGroupIdx];
+  const allSols = getAllSolutions();
+  const totalRated = Object.values(state.ratings).filter(v => v && v !== "").length;
+  const totalCells = state.team.length * allSols.length;
+  const pct = totalCells > 0 ? Math.round((totalRated / totalCells) * 100) : 0;
+
+  let html = "";
+
+  // Header
+  html += `<div class="header">
+    <div><h1>AI Solutions Competency Matrix</h1><div class="subtitle">Team Self-Assessment Tracker</div></div>
+    <div class="stats">
+      <div class="stat-box"><div class="stat-label">Progress</div><div class="stat-value">${pct}%</div></div>
+      <div class="stat-box"><div class="stat-label">Team</div><div class="stat-value">${state.team.length}</div></div>
+      <div class="stat-box"><div class="stat-label">Solutions</div><div class="stat-value">${allSols.length}</div></div>
+    </div>
+  </div>`;
+
+  // Toolbar
+  html += `<div class="toolbar">
+    <button class="btn btn-blue" onclick="openModal('person')">+ Add Person</button>
+    <button class="btn btn-green" onclick="openModal('solution')">+ Add Solution</button>
+    <button class="btn btn-purple" onclick="openModal('group')">+ Add Solution Group</button>
+    <button class="btn btn-amber" onclick="openModal('industry')">+ Add Industry</button>
+    <div class="spacer"></div>
+    <div class="filter-wrap">Filter:
+      <select onchange="setFilter(this.value)">
+        <option value="All" ${state.filterIndustry === "All" ? "selected" : ""}>All Industries</option>
+        ${state.industries.map(ind => `<option value="${ind}" ${state.filterIndustry === ind ? "selected" : ""}>${ind}</option>`).join("")}
+      </select>
+    </div>
+    <div class="legend">
+      ${COMPETENCY_LEVELS.slice(1).map(l => `<span class="legend-item" style="background:${l.bg};color:${l.text}">${l.label}</span>`).join("")}
+    </div>
+  </div>`;
+
+  // Tabs
+  html += `<div class="tabs">`;
+  state.solutionGroups.forEach((sg, idx) => {
+    html += `<button class="tab ${idx === state.activeGroupIdx ? 'active' : ''}" onclick="setTab(${idx})">${sg.group}<span class="tab-count">${sg.solutions.length}</span></button>`;
+  });
+  html += `</div>`;
+
+  // Table
+  html += `<div class="table-wrap">`;
+  if (activeGroup && activeGroup.solutions.length > 0) {
+    html += `<table><thead><tr><th class="strip-col"></th><th class="name-col">Team Member</th>`;
+    activeGroup.solutions.forEach((sol, si) => {
+      html += `<th style="min-width:110px">${esc(sol)}<button class="th-remove" onclick="removeSolution(${state.activeGroupIdx},${si})" title="Remove">&#215;</button></th>`;
+    });
+    html += `</tr></thead><tbody>`;
+
+    filtered.forEach((member, mIdx) => {
+      const prevInd = mIdx > 0 ? filtered[mIdx - 1].industry : null;
+      const isNew = member.industry !== prevInd;
+      const color = getIndustryColor(member.industry);
+      const origIdx = state.team.indexOf(member);
+
+      html += `<tr>`;
+      html += `<td class="strip" style="background:${color};${isNew ? 'border-top:2px solid ' + color : ''}"></td>`;
+      html += `<td>${isNew ? `<div class="industry-label" style="color:${color}">${esc(member.industry)}</div>` : ''}<div class="member-row"><span>${esc(member.name)}</span><button class="remove-btn" onclick="removePerson(${origIdx})" title="Remove">&#215;</button></div></td>`;
+
+      activeGroup.solutions.forEach(sol => {
+        const key = ratingKey(member.name, sol);
+        const val = state.ratings[key] || "";
+        const level = COMPETENCY_LEVELS.find(l => l.value === val) || COMPETENCY_LEVELS[0];
+        html += `<td style="text-align:center;padding:4px 6px"><select class="comp-select" style="background:${level.bg};color:${level.text};font-weight:${val ? 600 : 400}" onchange="setRating('${escAttr(member.name)}','${escAttr(sol)}',this.value)">`;
+        COMPETENCY_LEVELS.forEach(l => {
+          html += `<option value="${l.value}" ${l.value === val ? 'selected' : ''}>${l.label}</option>`;
+        });
+        html += `</select></td>`;
+      });
+      html += `</tr>`;
+    });
+
+    html += `</tbody></table>`;
+
+    // Progress for group
+    const gRated = activeGroup.solutions.reduce((sum, sol) => {
+      return sum + state.team.filter(m => state.ratings[ratingKey(m.name, sol)]).length;
+    }, 0);
+    const gTotal = state.team.length * activeGroup.solutions.length;
+    const gPct = gTotal > 0 ? (gRated / gTotal) * 100 : 0;
+
+    html += `<div class="progress-wrap">
+      <span class="progress-label">${esc(activeGroup.group)}: ${gRated} / ${gTotal} cells rated</span>
+      <div class="progress-bar"><div class="progress-fill" style="width:${gPct}%"></div></div>
+    </div>`;
+  } else {
+    html += `<div class="empty">${activeGroup ? 'No solutions in this group yet. Add one above.' : 'Select a solution group.'}</div>`;
+  }
+  html += `</div>`;
+
+  // Export bar
+  html += `<div class="export-bar">
+    <span>Data saves automatically in your browser.</span>
+    <div class="spacer"></div>
+    <button class="btn btn-outline" onclick="openModal('export')">Export My Ratings</button>
+    <button class="btn btn-outline" onclick="exportAllCSV()">Export All (Admin)</button>
+    <button class="btn btn-blue" onclick="openModal('import')">Import CSV(s)</button>
+    <button class="btn btn-red" onclick="if(confirm('Reset all data to defaults?')){localStorage.removeItem('competency_matrix_data');location.reload()}">Reset Data</button>
+  </div>`;
+
+  // Modal
+  if (state.modal) {
+    html += renderModal();
+  }
+
+  app.innerHTML = html;
+
+  // Auto-focus modal input
+  if (state.modal) {
+    const inp = document.querySelector(".modal .input");
+    if (inp) inp.focus();
+  }
+}
+
+function renderModal() {
+  if (state.modal === "person") {
+    return `<div class="modal-overlay" onclick="closeModal()">
+      <div class="modal" onclick="event.stopPropagation()">
+        <h3>Add Team Member</h3>
+        <div class="modal-fields">
+          <input class="input" id="m-name" placeholder="Full name" onkeydown="if(event.key==='Enter')addPerson()">
+          <select class="input" id="m-industry">
+            ${state.industries.map(ind => `<option value="${ind}">${ind}</option>`).join("")}
+          </select>
+          <div class="modal-actions">
+            <button class="btn btn-gray" onclick="closeModal()">Cancel</button>
+            <button class="btn btn-blue" onclick="addPerson()">Add</button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }
+  if (state.modal === "solution") {
+    return `<div class="modal-overlay" onclick="closeModal()">
+      <div class="modal" onclick="event.stopPropagation()">
+        <h3>Add AI Solution</h3>
+        <div class="modal-fields">
+          <input class="input" id="m-sol" placeholder="Solution name" onkeydown="if(event.key==='Enter')addSolution()">
+          <select class="input" id="m-solgroup">
+            ${state.solutionGroups.map((sg, i) => `<option value="${i}">${sg.group}</option>`).join("")}
+          </select>
+          <div class="modal-actions">
+            <button class="btn btn-gray" onclick="closeModal()">Cancel</button>
+            <button class="btn btn-green" onclick="addSolution()">Add</button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }
+  if (state.modal === "group") {
+    return `<div class="modal-overlay" onclick="closeModal()">
+      <div class="modal" onclick="event.stopPropagation()">
+        <h3>Add Solution Group</h3>
+        <div class="modal-fields">
+          <input class="input" id="m-grp" placeholder="Group name (e.g. IFS.ai Analytics)" onkeydown="if(event.key==='Enter')addGroup()">
+          <div class="modal-actions">
+            <button class="btn btn-gray" onclick="closeModal()">Cancel</button>
+            <button class="btn btn-purple" onclick="addGroup()">Add</button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }
+  if (state.modal === "industry") {
+    return `<div class="modal-overlay" onclick="closeModal()">
+      <div class="modal" onclick="event.stopPropagation()">
+        <h3>Add Industry Group</h3>
+        <div class="modal-fields">
+          <input class="input" id="m-ind" placeholder="Industry name" onkeydown="if(event.key==='Enter')addIndustry()">
+          <div class="color-row">
+            <label>Color:</label>
+            <input type="color" id="m-indcolor" value="#6B7280">
+          </div>
+          <div class="modal-actions">
+            <button class="btn btn-gray" onclick="closeModal()">Cancel</button>
+            <button class="btn btn-amber" onclick="addIndustry()">Add</button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }
+  if (state.modal === "export") {
+    return `<div class="modal-overlay" onclick="closeModal()">
+      <div class="modal" onclick="event.stopPropagation()">
+        <h3>Export My Ratings</h3>
+        <p style="font-size:13px;color:#64748B;margin-bottom:12px">Select your name to export only your competency ratings. The file will be tagged with your name for easy import.</p>
+        <div class="modal-fields">
+          <select class="input" id="m-export-person">
+            ${state.team.map(m => `<option value="${esc(m.name)}">${esc(m.name)}</option>`).join("")}
+          </select>
+          <div class="modal-actions">
+            <button class="btn btn-gray" onclick="closeModal()">Cancel</button>
+            <button class="btn btn-blue" onclick="exportPersonCSV()">Export</button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }
+  if (state.modal === "import") {
+    return `<div class="modal-overlay" onclick="closeModal()">
+      <div class="modal" onclick="event.stopPropagation()" style="min-width:420px">
+        <h3>Import CSV Ratings</h3>
+        <p style="font-size:13px;color:#64748B;margin-bottom:12px">Drop one or more exported CSV files here. Ratings will be merged — existing ratings for a person will be updated, others left untouched.</p>
+        <div class="modal-fields">
+          <div class="import-zone" id="import-zone"
+               onclick="document.getElementById('csv-input').click()"
+               ondragover="event.preventDefault();this.classList.add('dragover')"
+               ondragleave="this.classList.remove('dragover')"
+               ondrop="event.preventDefault();this.classList.remove('dragover');handleFiles(event.dataTransfer.files)">
+            <div style="font-size:28px">&#128196;</div>
+            <p>Click to browse or drag &amp; drop CSV files here</p>
+            <input type="file" id="csv-input" accept=".csv" multiple style="display:none" onchange="handleFiles(this.files)">
+          </div>
+          <div id="import-results"></div>
+          <div class="modal-actions">
+            <button class="btn btn-gray" onclick="closeModal()">Close</button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }
+  return "";
+}
+
+// ══════════════════════════════════════════════
+// ACTIONS
+// ══════════════════════════════════════════════
+function setTab(idx) { state.activeGroupIdx = idx; saveState(); render(); }
+function setFilter(val) { state.filterIndustry = val; render(); }
+function openModal(type) { state.modal = type; render(); }
+function closeModal() { state.modal = null; render(); }
+
+function setRating(name, sol, val) {
+  state.ratings[ratingKey(name, sol)] = val;
+  saveState();
+  render();
+}
+
+function addPerson() {
+  const name = document.getElementById("m-name").value.trim();
+  const industry = document.getElementById("m-industry").value;
+  if (!name) return;
+  state.team.push({ name, industry });
+  state.modal = null;
+  saveState();
+  render();
+}
+
+function removePerson(idx) {
+  if (!confirm("Remove " + state.team[idx].name + "?")) return;
+  state.team.splice(idx, 1);
+  saveState();
+  render();
+}
+
+function addSolution() {
+  const sol = document.getElementById("m-sol").value.trim();
+  const groupIdx = parseInt(document.getElementById("m-solgroup").value);
+  if (!sol) return;
+  state.solutionGroups[groupIdx].solutions.push(sol);
+  state.modal = null;
+  saveState();
+  render();
+}
+
+function removeSolution(gIdx, sIdx) {
+  const sol = state.solutionGroups[gIdx].solutions[sIdx];
+  if (!confirm("Remove " + sol + "?")) return;
+  state.solutionGroups[gIdx].solutions.splice(sIdx, 1);
+  saveState();
+  render();
+}
+
+function addGroup() {
+  const name = document.getElementById("m-grp").value.trim();
+  if (!name) return;
+  state.solutionGroups.push({ group: name, solutions: [] });
+  state.modal = null;
+  saveState();
+  render();
+}
+
+function addIndustry() {
+  const name = document.getElementById("m-ind").value.trim();
+  const color = document.getElementById("m-indcolor").value;
+  if (!name) return;
+  state.industries.push(name);
+  INDUSTRY_COLORS[name] = color;
+  state.modal = null;
+  saveState();
+  render();
+}
+
+function buildCSVHeader() {
+  const allSols = getAllSolutions();
+  let groupMap = {};
+  state.solutionGroups.forEach(sg => {
+    sg.solutions.forEach(sol => { groupMap[sol] = sg.group; });
+  });
+  let header = "Industry,Team Member";
+  allSols.forEach(sol => { header += "," + csvEsc(groupMap[sol] + " | " + sol); });
+  return { header, allSols, groupMap };
+}
+
+function buildMemberRow(member, allSols) {
+  let row = csvEsc(member.industry) + "," + csvEsc(member.name);
+  allSols.forEach(sol => {
+    const val = state.ratings[ratingKey(member.name, sol)] || "";
+    row += "," + csvEsc(val);
+  });
+  return row;
+}
+
+// Export single person's ratings (tagged by name)
+function exportPersonCSV() {
+  const personName = document.getElementById("m-export-person").value;
+  const member = state.team.find(m => m.name === personName);
+  if (!member) return;
+
+  const { header, allSols } = buildCSVHeader();
+  let csv = header + "\n" + buildMemberRow(member, allSols) + "\n";
+
+  const safeName = personName.replace(/[^a-zA-Z0-9]/g, "_");
+  downloadCSV(csv, "competency_" + safeName + ".csv");
+  state.modal = null;
+  render();
+}
+
+// Export all (admin)
+function exportAllCSV() {
+  const { header, allSols } = buildCSVHeader();
+  const sorted = getSortedTeam();
+  let csv = header + "\n";
+  sorted.forEach(member => { csv += buildMemberRow(member, allSols) + "\n"; });
+  downloadCSV(csv, "competency_matrix_ALL.csv");
+}
+
+function downloadCSV(csv, filename) {
+  const blob = new Blob([csv], { type: "text/csv" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+// ── CSV Import ──
+function handleFiles(files) {
+  const results = [];
+  let pending = files.length;
+
+  Array.from(files).forEach(file => {
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      const result = parseAndMergeCSV(e.target.result, file.name);
+      results.push(result);
+      pending--;
+      if (pending === 0) {
+        showImportResults(results);
+        saveState();
+        render();
+        // Re-show import modal with results after render
+        setTimeout(() => {
+          const el = document.getElementById("import-results");
+          if (el) el.innerHTML = formatImportResults(results);
+        }, 50);
+      }
+    };
+    reader.readAsText(file);
+  });
+}
+
+function parseCSVLine(line) {
+  const result = [];
+  let current = "";
+  let inQuotes = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (inQuotes) {
+      if (ch === '"' && line[i + 1] === '"') { current += '"'; i++; }
+      else if (ch === '"') { inQuotes = false; }
+      else { current += ch; }
+    } else {
+      if (ch === '"') { inQuotes = true; }
+      else if (ch === ',') { result.push(current.trim()); current = ""; }
+      else { current += ch; }
+    }
+  }
+  result.push(current.trim());
+  return result;
+}
+
+function parseAndMergeCSV(csvText, filename) {
+  const lines = csvText.split("\n").filter(l => l.trim());
+  if (lines.length < 2) return { filename, status: "error", message: "File is empty or has no data rows." };
+
+  const headerCols = parseCSVLine(lines[0]);
+  // Expect: Industry, Team Member, then "Group | Solution" columns
+  if (headerCols.length < 3) return { filename, status: "error", message: "Invalid header format." };
+
+  // Parse solution columns from header (skip first 2: Industry, Team Member)
+  const solColumns = headerCols.slice(2).map(col => {
+    const parts = col.split(" | ");
+    return parts.length === 2 ? { group: parts[0].trim(), solution: parts[1].trim() } : { group: "", solution: col.trim() };
+  });
+
+  let imported = 0;
+  let skipped = 0;
+  let people = [];
+
+  for (let i = 1; i < lines.length; i++) {
+    const cols = parseCSVLine(lines[i]);
+    if (cols.length < 3) continue;
+
+    const industry = cols[0];
+    const name = cols[1];
+    if (!name) continue;
+
+    people.push(name);
+
+    // Ensure person exists in team
+    if (!state.team.find(m => m.name === name)) {
+      state.team.push({ name, industry });
+      if (industry && !state.industries.includes(industry)) {
+        state.industries.push(industry);
+        INDUSTRY_COLORS[industry] = INDUSTRY_COLORS[industry] || "#6B7280";
+      }
+    }
+
+    // Import ratings
+    for (let c = 0; c < solColumns.length; c++) {
+      const val = (cols[c + 2] || "").trim();
+      if (!val) { skipped++; continue; }
+      const validVals = ["NA", "Novice", "Good", "Expert"];
+      if (!validVals.includes(val)) { skipped++; continue; }
+
+      const sol = solColumns[c].solution;
+      // Check solution exists
+      const exists = state.solutionGroups.some(sg => sg.solutions.includes(sol));
+      if (!exists) {
+        // Try to add to matching group or first group
+        const targetGroup = state.solutionGroups.find(sg => sg.group === solColumns[c].group);
+        if (targetGroup) {
+          targetGroup.solutions.push(sol);
+        } else if (state.solutionGroups.length > 0) {
+          state.solutionGroups[0].solutions.push(sol);
+        }
+      }
+
+      state.ratings[ratingKey(name, sol)] = val;
+      imported++;
+    }
+  }
+
+  return { filename, status: "success", imported, skipped, people };
+}
+
+function formatImportResults(results) {
+  let html = "";
+  results.forEach(r => {
+    if (r.status === "error") {
+      html += `<div class="import-results error"><strong>${esc(r.filename)}</strong>: ${esc(r.message)}</div>`;
+    } else {
+      html += `<div class="import-results">
+        <strong>${esc(r.filename)}</strong>: Imported <strong>${r.imported}</strong> ratings for <strong>${r.people.join(", ")}</strong>
+        ${r.skipped > 0 ? ` (${r.skipped} empty/skipped)` : ""}
+      </div>`;
+    }
+  });
+  return html;
+}
+
+function showImportResults(results) {
+  // Results shown in modal via setTimeout in handleFiles
+}
+
+// ══════════════════════════════════════════════
+// UTILS
+// ══════════════════════════════════════════════
+function esc(s) { const d = document.createElement("div"); d.textContent = s; return d.innerHTML; }
+function escAttr(s) { return s.replace(/'/g, "\\'").replace(/"/g, "&quot;"); }
+function csvEsc(s) { return '"' + String(s).replace(/"/g, '""') + '"'; }
+
+// Initial render
+render();
+</script>
+</body>
+</html>
